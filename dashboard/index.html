@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols priced by their traded peers</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="mark" aria-hidden="true"></div>
+    <div>
+      <h1>Token Radar</h1>
+      <p class="tag">Protocols with no token yet, priced by what the market pays their traded peers.</p>
+    </div>
+  </div>
+  <div class="meta" id="meta"></div>
+</header>
+
+<section class="stats" id="stats" aria-label="Board summary"></section>
+
+<section class="panel model-panel">
+  <div class="panel-head">
+    <h2>How the price is built</h2>
+    <span class="chip" id="model-version"></span>
+  </div>
+  <p class="formula">implied value = TVL × peer multiple × growth adj × age adj × breadth adj</p>
+  <div class="model-grid">
+    <div>
+      <h3>Peer multiple</h3>
+      <p>The snapshot's own traded protocols set the yardstick: for each category, the median
+      market-cap-to-TVL ratio of protocols whose token already trades — each ratio winsorised to
+      0.01–1.5 so one outlier peer cannot price a whole category — shrunk toward the global
+      median when a category has few peers. A pre-token protocol is priced at its category's rate.</p>
+    </div>
+    <div>
+      <h3>Growth adj</h3>
+      <p>Seven-day TVL change, clamped to −50%…+100%, weighted at 0.35. Momentum counts, one wild
+      week does not set the price.</p>
+    </div>
+    <div>
+      <h3>Age adj</h3>
+      <p>Time running with no token, up to three years: 0.75 for a newcomer rising to 1.00. A
+      protocol that survived without a token has already passed a market test.</p>
+    </div>
+    <div>
+      <h3>Breadth adj</h3>
+      <p>+3% per extra chain, capped at five. Presence on several chains is worth a little; it is
+      never the story.</p>
+    </div>
+  </div>
+  <div class="sandbox">
+    <h3>Model sandbox — move a weight, the board reprices</h3>
+    <div class="sliders">
+      <label>Growth weight <span id="sb-growth-val"></span>
+        <input type="range" id="sb-growth" min="0" max="1" step="0.05">
+      </label>
+      <label>Peer shrinkage k <span id="sb-shrink-val"></span>
+        <input type="range" id="sb-shrink" min="0" max="12" step="1">
+      </label>
+      <label>Age weight <span id="sb-age-val"></span>
+        <input type="range" id="sb-age" min="0" max="0.6" step="0.05">
+      </label>
+      <button type="button" id="sb-reset">Reset to published model</button>
+    </div>
+    <p class="note" id="sb-note"></p>
+  </div>
+  <details class="peers">
+    <summary>Category peer multiples — the yardstick, in full</summary>
+    <div id="peer-table"></div>
+  </details>
+</section>
+
+<section class="panel" id="board-panel">
+  <div class="panel-head">
+    <h2>The board</h2>
+    <span class="chip" id="board-count"></span>
+  </div>
+  <div class="controls">
+    <input type="search" id="q" placeholder="Search name or slug…" aria-label="Search protocols">
+    <select id="cat" aria-label="Filter by category"></select>
+    <select id="chain" aria-label="Filter by chain"></select>
+    <select id="min-tvl" aria-label="Minimum TVL">
+      <option value="0">Any TVL</option>
+      <option value="10000000">TVL ≥ $10M</option>
+      <option value="50000000">TVL ≥ $50M</option>
+      <option value="100000000">TVL ≥ $100M</option>
+      <option value="500000000">TVL ≥ $500M</option>
+    </select>
+    <label class="check"><input type="checkbox" id="watch-only"> Watchlist only</label>
+    <select id="sort" aria-label="Sort by">
+      <option value="implied">Sort: implied value</option>
+      <option value="tvl">Sort: TVL</option>
+      <option value="growth">Sort: 7d growth</option>
+      <option value="age">Sort: age</option>
+      <option value="multiple">Sort: peer multiple</option>
+    </select>
+  </div>
+  <div class="table-wrap">
+    <table id="board-table">
+      <thead>
+        <tr>
+          <th class="num">#</th><th>Protocol</th><th>Category</th><th>Chains</th>
+          <th class="num">TVL</th><th class="num">7d</th><th class="num">Age</th>
+          <th class="num">Peer ×</th><th class="num">Implied value</th><th></th>
+        </tr>
+      </thead>
+      <tbody id="board-body"></tbody>
+    </table>
+  </div>
+  <p class="note" id="board-note"></p>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Already trading — the peers</h2>
+    <span class="chip">market's own values, never ranked</span>
+  </div>
+  <p class="note">These protocols have a token. They are not on the board; they are the evidence the
+  board is priced from. Their market cap per dollar of TVL is the multiple applied above.</p>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Protocol</th><th>Category</th><th>Chains</th><th class="num">TVL</th>
+        <th class="num">Market cap</th><th class="num">Mcap / TVL</th><th class="num">7d</th></tr>
+      </thead>
+      <tbody id="live-body"></tbody>
+    </table>
+  </div>
+</section>
+
+<footer class="foot" id="foot"></footer>
+
+<aside class="drawer" id="drawer" hidden aria-label="Protocol detail">
+  <button type="button" class="drawer-close" id="drawer-close" aria-label="Close detail">×</button>
+  <div id="drawer-body"></div>
+</aside>
+<div class="scrim" id="scrim" hidden></div>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
